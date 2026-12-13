@@ -24,6 +24,6 @@ Resumed after a pause since 2026-11-03. Vault commits `ceb69cb`, `a702e1c`, `2a6
 ### Open after today
 
 - Run the one-shot build and review its acceptance report. The case above 1,000 refs needs generated data loaded through the SQL editor.
-- Set the Site URL in Supabase Auth to the subdomain before first deploy.
+- ~~Set the Site URL in Supabase Auth to the subdomain before first deploy.~~ Done 2026-12-13: Site URL is `https://getwisdom.ivygulch.com` (was `http://localhost:3000`). No redirect URLs are configured; email and password sign-in does not need them.
 - Press Lock reset when disposable-data testing ends and real tagging begins.
 - From the Codex review, not yet addressed in the plan or the ISA: the 70 percent agreement stop criterion in step 3 now disagrees with the spec; ordering within result bands is undefined; fresh scenarios from people who did not build the index; the Builder Ideal State is still a template, the Design note still describes a native builder, and ISC-5 conflicts with the six untagged records.
