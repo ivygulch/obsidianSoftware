@@ -1,0 +1,33 @@
+---
+type: review
+project: Proverbs
+status: proposed
+reviewer: Codex
+created: 2026-12-13
+---
+
+# Get Wisdom — POC 01 spec review
+
+**Recommendation: proceed with the web builder, with a few corrections to the workflow and evaluation criteria.** It puts the work on the product's central asset: a useful, curated index of Proverbs.
+
+This review covers [[Projects/Proverbs/POC/Builder/spec|the initial builder spec]], Claude's relevant memory and recent conversation, the project's plans and research, and the SQL in `Projects/Proverbs/POC/Data/supabase/`. It incorporates Doug's clarification that all web app users will be actively cooperating. The concerns are accidental mistakes, preservation of editorial work, and the meaning of the evaluation results. The running web app and live Supabase database were not evaluated.
+
+The local passage data was checked: CSV and JSON agree on all 617 records, covering 31 chapters and all 915 verses. There are 611 snippets intended for tagging, five superscriptions, and one front-matter unit. Concatenating the passage texts in order matches the downloaded BSB text exactly. These checks establish coverage and preservation of the source text; the editorial choice of passage boundaries remains a judgment.
+
+The architectural split fits the project: a small React/TypeScript tool over Supabase for collaboration, then a versioned SQLite export for the offline mobile app. The web interface can evolve around the editorial process while the resulting data remains useful to the mobile app. Starting with keywords and associations across the whole book leaves room for categories to emerge from the material.
+
+1. **Treat the agreement score as current overlap.** The spec calls it "first-pass agreement," but `passage_keyword_agreement` includes all passes, and later edits and merges change the underlying evidence. The uniqueness constraint on `(passage_id, keyword_id, user_id)` does not preserve separate assignments for successive passes. Shared autocomplete also influences vocabulary even when other people's assignments are hidden. For this cooperative group, that is useful behavior. Label the number accurately and remove the 70% agreement kill criterion from the keyword discovery round. Two people choosing "restraint" and "self-control" can understand a passage similarly while scoring poorly on exact keyword overlap. Independent agreement would require a separately preserved snapshot. References: builder spec sections 6.4 and 7; `0001_schema.sql`, the ref table and agreement view; [[Projects/Proverbs/POC/_POC MOC|POC plan]], step 3.
+
+2. **Distinguish "started" from "reviewed."** Chapter progress currently counts a passage after the user attaches any keyword. That cannot show whether they finished considering it, revisited it, or agreed with the group's result. A simple reviewed marker per person and passage would help. The final shared set also needs an explicit completion decision; having no unresolved comments does not establish that everyone reviewed it. This can remain a lightweight editorial convention. References: builder spec section 6.2; POC plan, step 2's done condition.
+
+3. **Make merges preserve the discussion.** The current `merge_keyword` function deletes the old keyword and duplicate assignments, but leaves comments pointing to those deleted IDs. Those discussions would become disconnected from the surviving keyword's normal interface. It also collapses duplicate assignments without considering differences between passage-word and sense-word classifications. Move the comments to the surviving targets and make any classification conflict visible during the merge. These need small database changes despite the spec currently treating the schema as fixed. Reference: `0003_reset_builder.sql`, the replacement `merge_keyword` function; builder spec sections 4 and 6.3.
+
+4. **Specify complete exports and demonstrate recovery.** The minimum planned tagging already produces 2,444 assignments: 611 passages × two word types × two people. Supabase's default response limit is 1,000 rows, so "fetch all" needs explicit pagination and count verification. Otherwise an apparently successful export could be incomplete. Add a format version and corpus identifier, and verify that an export can restore the work. Keep the reset-based development loop on disposable data once real tagging begins. References: builder spec sections 6.5, 13, and 14; [Supabase query limits](https://supabase.com/docs/reference/python/select).
+
+5. **Separate vocabulary discovery from proving retrieval quality.** Collecting keywords answers "what do readers notice in these passages?" The mobile app must also answer "can someone express their situation using this vocabulary?" After the whole-book pass, allow refinement of synonyms and user-facing wording before treating retrieval failures as evidence against the product. The twenty scenarios are useful development cases; add fresh scenarios from people who did not build the index. Also define ordering within result bands before scoring "a satisfying passage in the top five"—that score currently depends on an unspecified ordering. References: POC plan, step 3; [[Projects/Proverbs/POC/POC Step 01 - Sample scenarios|sample scenarios]]; [[Projects/Proverbs/Research/Ideal State|Ideal State]], ISC-44.
+
+Two broader mobile assumptions deserve testing later. Requiring every tag in the initial cloud could make finding harder as the vocabulary grows; preserve access to everything without committing to showing everything simultaneously. And "the app never interprets" overstates the distinction: assigning sense words and related passages involves editorial interpretation. "Verbatim scripture, human-curated associations, no generated explanation" describes the intended boundary more precisely. These are recommendations for the mobile product's criteria, not additional features for the keyword builder.
+
+There is also some document drift: [[Projects/Proverbs/Research/Builder Ideal State|Builder Ideal State]] remains a template, the older [[Projects/Proverbs/Design Explorations/Design|Design note]] specifies a native builder, and ISC-5 requires every passage to carry a tag despite six records deliberately being untagged. Make the completed web spec the explicit current build contract and reconcile those contradictions.
+
+For the first build, concentrate acceptance checks on two collaborators tagging, reviewing and merging a chapter, preserving its comments, and successfully exporting and restoring the result. Include an export large enough to exceed the default query limit. That would establish a dependable tool for the whole-book work.

@@ -15,7 +15,7 @@ Proposed 2026-11-03 in answer to "should the first step be a POC with all the sc
 | # | Step | Needs code | Produces | Gate |
 |---|---|---|---|---|
 | 1 | Write 20 real scenarios | No | The test set for every later step | — |
-| 2 | Keyword round over the whole book, in the builder | Builder web app on Supabase | 611 snippets with real BSB text, each carrying agreed keywords and sense words from two or more taggers | Taggers agree the set is complete; first-pass agreement measured |
+| 2 | Keyword round over the whole book, in the builder | Builder web app on Supabase (schema live, app specified) | 611 snippets with real BSB text, each carrying agreed keywords and sense words from two or more taggers | Taggers agree the set is complete; first-pass agreement measured |
 | 3 | Run the retrieval test as queries | Export from the builder | Scores for 20 scenarios under ISC-44 banding | Fewer than 12 of 20 satisfying is a stop |
 | 4 | Pick one register and one composition pattern | No | A decision in the Design note | — |
 | 5 | Thin prototype of the primary path | Throwaway SwiftUI | Composer, results, passage, one link hop, on the fixture; three to five target users | Do they compose multi-tag scenarios, does the top band satisfy, do they follow a link |
@@ -40,7 +40,7 @@ Round 1 attaches keywords only: passage words (the text's own vocabulary: honey,
 
 Passes: the first pass is independent, each tagger blind to the others, so agreement can be measured. Later passes are shared: add, remove, merge, and comment on each other's refs until the group agrees the set. Merges rewrite refs and are an editor action (the admin, editor, tagger roles decided 2026-10-27). Change logs on keywords and refs are a development record, written by triggers, not an app feature.
 
-Schema agreed 2026-12-13, not yet built: `passage` as in the data files; `keyword` (id, keyword, who coined it); `keyword_change_log` (id, keyword_id, timestamp, user, note; no foreign key so the note outlives a merged keyword); `passage_keyword_ref` (id, passage_id, keyword_id, user_id, relation, pass; unique on passage, keyword, user); `passage_keyword_ref_change_log` (id, ref id, passage_id, keyword_id, timestamp, user, note); `comment` (id, target type, target id, user, body, timestamp). Grouping, when it comes, is its own table and does not change round 1.
+Schema agreed and applied 2026-12-13 to the Supabase project GetWisdom (ref `fbsxmiylqcoseyhulhsc`, org Ivy Gulch LLC). SQL in `POC/Data/supabase/`: `0001_schema.sql` (tables, triggers, `merge_keyword`, the `passage_keyword_agreement` view, RLS), `0002_passages_seed.sql` (617 passage rows, loaded), `0003_reset_builder.sql` (`reset_builder()` empties everything but passages and users, for the development loop), `0004_function_grants.sql` (advisor follow-up). Tables: `passage` as in the data files; `keyword` (id, keyword, who coined it); `keyword_change_log` (no foreign key so the note outlives a merged keyword); `passage_keyword_ref` (passage, keyword, user, relation, pass; unique on passage, keyword, user); `passage_keyword_ref_change_log`; `comment` (target type, target id, user, body). Grouping, when it comes, is its own table and does not change round 1. The web app is specified in [[Projects/Proverbs/POC/Builder/spec|Builder/spec.md]], written for a one-shot build; development loop: change the app, reset, tag chapter 10 in two passes, evaluate.
 
 The suggested tag list in [[POC Step 02 - Hand tag passage]] is held back as a check for round 2, not used as a seed.
 
