@@ -3,10 +3,12 @@ type: note
 project: Proverbs
 status: draft
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-13
 ---
 
 # POC Step 01 — Sample scenarios
+
+> Revised in scope 2026-12-13 (ISA Decision 2026-12-13): round 1 covers the whole book, so the "answerable from the slice" split no longer applies and all twenty scenarios are testable in step 3. The expected tags use the draft axes and are a held-out check for the grouping round, not round 1 keywords. The scenarios themselves stand.
 
 Step 1 of [[_POC MOC|the POC plan]]: twenty scenarios written the way a user would say them, each with the tags it would need and the passages already known to speak to it. Ten are answerable from the step 2 slice (chapters 3 and 10); ten are not, to catch false hits. Suggested 2026-11-03 as a starting set for Doug to replace with his own. Tags use the six user-facing axes from [[Categorization Scheme]]; values not in the draft scheme are marked with an asterisk. Passage references are from memory of the book and must be checked against the BSB text in step 2.
 

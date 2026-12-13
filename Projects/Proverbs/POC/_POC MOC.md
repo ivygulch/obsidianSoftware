@@ -3,24 +3,24 @@ type: plan
 project: Proverbs
 status: proposed
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-13
 ---
 
 # Get Wisdom — Plan to a POC
 
-Proposed 2026-11-03 in answer to "should the first step be a POC with all the screens and minimal behavior, for target users?" The answer is no: the product is the curated index, and nothing in the vault yet shows that the index returns satisfying passages for real scenarios. A nine-screen POC tests the shell before the thing inside it exists. The steps below put the data first, test retrieval without an app, and reach the full-screen POC as step 6. Steps 1 to 3 are the Exploration Plan's Phase 2 scheme test, which was never run, reshaped around the primary use case decided 2026-11-02 (a scenario is several tags across axes, ISC-44). Intent stays in [[Ideal State]]; this note is sequencing only.
+Proposed 2026-11-03 in answer to "should the first step be a POC with all the screens and minimal behavior, for target users?" The answer is no: the product is the curated index, and nothing in the vault yet shows that the index returns satisfying passages for real scenarios. A nine-screen POC tests the shell before the thing inside it exists. The steps below put the data first and reach the full-screen POC as step 6. **Revised 2026-12-13** (ISA Decision 2026-12-13): the builder comes first, round 1 covers the whole book with keywords rather than a slice with axes, and every test runs as a query against the builder's data rather than on paper. Steps 1 to 3 are the Exploration Plan's Phase 2 scheme test, which was never run, reshaped around the primary use case decided 2026-11-02 (a scenario is several tags across axes, ISC-44). Intent stays in [[Ideal State]]; this note is sequencing only.
 
 ## The steps
 
 | # | Step | Needs code | Produces | Gate |
 |---|---|---|---|---|
 | 1 | Write 20 real scenarios | No | The test set for every later step | — |
-| 2 | Hand-tag a slice of the book | No | The fixture: tagged passages with real BSB text, weights, a tag vocabulary | Axis questions answered by contact with the text |
-| 3 | Run the retrieval test on paper | No | Scores for 20 scenarios under ISC-44 banding | Fewer than 12 of 20 satisfying is a stop |
+| 2 | Keyword round over the whole book, in the builder | Builder web app on Supabase | 611 snippets with real BSB text, each carrying agreed keywords and sense words from two or more taggers | Taggers agree the set is complete; first-pass agreement measured |
+| 3 | Run the retrieval test as queries | Export from the builder | Scores for 20 scenarios under ISC-44 banding | Fewer than 12 of 20 satisfying is a stop |
 | 4 | Pick one register and one composition pattern | No | A decision in the Design note | — |
 | 5 | Thin prototype of the primary path | Throwaway SwiftUI | Composer, results, passage, one link hop, on the fixture; three to five target users | Do they compose multi-tag scenarios, does the top band satisfy, do they follow a link |
 | 6 | Full-screen POC with minimal behavior | Throwaway or scaffold | Trail tree, sessions list, context groups, settings, onboarding | Hide versus dim; tree as surface versus panel; cloud density at full tag count |
-| 7 | Schema and builder | Production | Curated SQLite schema, cloud JSON format, builder authoring surface, app scaffold | Vocabulary has stopped moving |
+| 7 | Curated schema and app scaffold | Production | Curated SQLite schema, cloud JSON format, export from the builder, app scaffold | Vocabulary has stopped moving |
 
 ### 1. Write 20 real scenarios
 
@@ -32,35 +32,27 @@ Suggested starting set: [[POC Step 01 - Sample scenarios]]. Template, one row pe
 |---|---|---|---|---|
 | 1 | | | yes / no | |
 
-### 2. Hand-tag a slice of the book
+### 2. Keyword round over the whole book, in the builder
 
-Chapter 10 (32 two-line sayings) and chapter 3 (discourse), as the Exploration Plan proposed, plus whichever passages the 20 scenarios obviously reach elsewhere in the book. In a spreadsheet, not the builder; the builder is on the critical path for the whole book, not for a slice. Text is the BSB from the USFM download (see [[BSB Download Formats]]), copied verse by verse, so the fixture is the first place the real text is used. The v1 design explorations typed their verses from memory.
+Revised 2026-12-13. All 611 tagged snippets, not a slice; boundaries are frozen in [[POC Step 02 - Passage boundaries]] and carried as data in `POC/Data/passages.csv` and `passages.json`. The work happens in a simple web app over Supabase, the builder store decided 2026-10-27, so that two or more taggers can work the same text.
 
-Columns for the passage sheet:
+Round 1 attaches keywords only: passage words (the text's own vocabulary: honey, sluggard, gate) and sense words (what the passage is about: moderation, procrastination). No axes, no weights, no Form, no clustering. Each ref records which tagger attached it, which pass, and whether it is a passage word or a sense word. Keywords are unique case-insensitively, entered with typeahead against the existing list so synonyms are seen before they are coined.
 
-| Column | Content |
-|---|---|
-| passage_id | Stable id, for example `10.01` or `03.05-06` |
-| reference | Display reference, for example `Proverbs 3:5–6` |
-| start_verse, end_verse | Verse numbers; a split verse gets a `start_part` or `end_part` of `a` or `b` |
-| text | BSB text, verbatim, line breaks kept |
-| situation, attitude, characteristic, result, domain, role | One column per user-facing axis, values separated by `;` |
-| form | Builder-only passage attribute (antithetical pair, better-than, numerical, instruction, warning, observation); never becomes a tag (ISA Decision 2026-11-03) |
-| keywords | Free terms from the passage's own words and its sense |
-| editorial_links | passage_ids this passage belongs with regardless of vocabulary (26:4 and 26:5; the repeated sayings) |
-| time_minutes | Time spent on this passage, for the whole-book estimate |
+Passes: the first pass is independent, each tagger blind to the others, so agreement can be measured. Later passes are shared: add, remove, merge, and comment on each other's refs until the group agrees the set. Merges rewrite refs and are an editor action (the admin, editor, tagger roles decided 2026-10-27). Change logs on keywords and refs are a development record, written by triggers, not an app feature.
 
-Weights for automatic links are set by a rule for now, for example: shared axis value counts three, shared keyword counts one, editorial link counts five. The rule is a placeholder; the ISA leaves weighting open.
+Schema agreed 2026-12-13, not yet built: `passage` as in the data files; `keyword` (id, keyword, who coined it); `keyword_change_log` (id, keyword_id, timestamp, user, note; no foreign key so the note outlives a merged keyword); `passage_keyword_ref` (id, passage_id, keyword_id, user_id, relation, pass; unique on passage, keyword, user); `passage_keyword_ref_change_log` (id, ref id, passage_id, keyword_id, timestamp, user, note); `comment` (id, target type, target id, user, body, timestamp). Grouping, when it comes, is its own table and does not change round 1.
 
-Record as you go: how many values each axis produced; how many passages carry more than one axis; where Domain and Situation wanted to be one axis; which tag names needed a short form on a card.
+The suggested tag list in [[POC Step 02 - Hand tag passage]] is held back as a check for round 2, not used as a seed.
 
-Done when: both chapters and every scenario-reached passage carry at least one value on at least one axis, every passage has at least one link, and the time estimate for 915 verses is written down.
+Record as you go: time per chapter per tagger; keywords coined per chapter; first-pass agreement per chapter (keywords both attached over keywords either attached); passages where the taggers' sense words disagree in kind, not just wording.
 
-### 3. Run the retrieval test on paper
+Done when: every tagged snippet carries at least one passage word and one sense word from each tagger, the shared passes have no open comments, and the first-pass agreement number is written down.
 
-For each of the 20 scenarios, compose the tag set and list what the slice returns: the passages carrying every tag first, then the ones carrying some, the banding ISC-44 fixes. Score each scenario: a satisfying passage in the top five, a weak one, or nothing. A week later, re-tag ten passages without looking at the first pass and compare; if a second reader who knows the book is available, have them tag the same ten blind.
+### 3. Run the retrieval test as queries
 
-Stop criteria, from the Exploration Plan: fewer than 12 of 20 scenarios satisfying; axes beyond topic each with under five values; re-tagging agreement under about 70 percent. Any of these means the differentiator does not hold and the idea reduces to a topical reader, which already exists at small scale.
+Export the builder's data to the local SQLite layout in `POC/Data`. For each of the 20 scenarios, choose the keywords a user would reach for and query: passages carrying every keyword first, then the ones carrying some, the banding ISC-44 fixes. Score each scenario: a satisfying passage in the top five, a weak one, or nothing. The blind re-tag of the original plan is replaced by the independent first pass in step 2, which gives the agreement number directly.
+
+Stop criteria, from the Exploration Plan: fewer than 12 of 20 scenarios satisfying; first-pass agreement under about 70 percent. Either means the differentiator does not hold and the idea reduces to a topical reader, which already exists at small scale. The axis-count criterion waits for the grouping round, since round 1 has no axes.
 
 Also record: how many scenarios were mostly full matches and how many were mostly partials. This decides step 4.
 
@@ -70,7 +62,7 @@ From [[Design Explorations v1 — Rationale]], whose own closing note asks for t
 
 ### 5. Thin prototype of the primary path
 
-Composer, results, passage, one link hop. Nothing else: no sessions, no groups, no settings, no onboarding. A throwaway SwiftUI app reading the step 2 spreadsheet exported as JSON. One register. Real BSB text. Claude writes it under Doug's direction, per the working mode in [[Projects/Proverbs/Design Explorations/Design]].
+Composer, results, passage, one link hop. Nothing else: no sessions, no groups, no settings, no onboarding. A throwaway SwiftUI app reading the builder's export. One register. Real BSB text. Claude writes it under Doug's direction, per the working mode in [[Projects/Proverbs/Design Explorations/Design]].
 
 Put it in front of three to five target users who know the book. Watch for, without prompting: do they compose a scenario from more than one tag; does the top band satisfy them; do they follow a link from a passage. Each session produces a filled copy of the step 1 table with the user's own scenarios, which grows the test set.
 
@@ -82,9 +74,9 @@ The nine surfaces the ISA implies: cloud, composer, results, passage, trail tree
 
 The questions this POC exists to settle, from the v1 rationale's unsettled list: hide versus dim in the cloud (ISC-10 as written forbids hiding); tree as surface versus panel; whether the cloud survives the full tag count. The last needs the full vocabulary, which may mean tagging more chapters first or synthesizing a plausible full tag list from the slice.
 
-### 7. Schema and builder
+### 7. Curated schema and app scaffold
 
-Turn the spreadsheet into the curated SQLite schema and the cloud JSON export format already decided in [[Projects/Proverbs/Design Explorations/Design]]. Only then design the builder's authoring surface, against a vocabulary that has stopped moving; the Builder ISA is still at the drafting stage. Scaffold the production app (TCA26, SQLiteData, iOS 27, two packages, three targets) once the schema exists. The data-level ISC tests (1 to 8, 41 to 44) run against the produced file.
+Turn the builder's agreed data into the curated SQLite schema and the cloud JSON export format already decided in [[Projects/Proverbs/Design Explorations/Design]], with the export as a repeatable step from Supabase. The builder's authoring surface for keywords exists from step 2; what remains here is the grouping round's surface, links, and groups, against a vocabulary that has stopped moving. The Builder ISA is still at the drafting stage. Scaffold the production app (TCA26, SQLiteData, iOS 27, two packages, three targets) once the schema exists. The data-level ISC tests (1 to 8, 41 to 44) run against the produced file.
 
 ## What this plan does not decide
 
