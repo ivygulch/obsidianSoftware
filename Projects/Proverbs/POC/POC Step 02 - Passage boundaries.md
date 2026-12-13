@@ -39,7 +39,7 @@ Chapters 10:1–22:16 and 25–29 are almost entirely one-to-one: 15 exceptions 
 
 The same breakdown lives as `Projects/Proverbs/POC/Data/passages.csv` (flat, opens in Numbers or imports to SQLite) and `passages.json` (same rows under a `passages` key with source metadata). Columns: `passage_id` (a UUID string; v5 in a fixed namespace of `BSB:` plus the structural span such as `BSB:25.07b-08`, so it is stable across regeneration while the boundary is unchanged, and changes when the boundary does), `reference`, `chapter`, `start_verse`, `start_part`, `end_verse`, `end_part`, `verse_count`, `kind` (snippet, superscription, front matter), `boundary` (one verse, multi-verse, part of verse, multi-verse partial), `confidence`, `tagged`, `boundary_note`, `text`. Every verse appears in exactly one row and the rows concatenate back to the full BSB text of the book; a script checks both.
 
-The same 617 rows are loaded into the `passage` table of the Supabase project GetWisdom (ref `fbsxmiylqcoseyhulhsc`) by `Projects/Proverbs/POC/Data/supabase/0002_passages_seed.sql`, an idempotent insert generated from `passages.csv`. The app never edits passages; a boundary change means regenerating the data files and the seed, and the UUID of any passage whose span changed.
+The same 617 rows are loaded into the `passage` table of the Supabase project GetWisdom (ref `fbsxmiylqcoseyhulhsc`) by [`supabase/migrations/0002_passages_seed.sql`](https://github.com/ivygulch/getwisdom-builder/blob/main/supabase/migrations/0002_passages_seed.sql) in the getwisdom-builder repo, an idempotent insert generated from `passages.csv`. The app never edits passages; a boundary change means regenerating the data files and the seed, and the UUID of any passage whose span changed.
 
 ## Exceptions
 
@@ -213,7 +213,7 @@ Pairs and runs that read as a set but are distinct sayings. They become `editori
 
 ## SQLite database (superseded)
 
-A local `getwisdom.sqlite` with passage, keyword, and passage_keyword tables was built on 2026-12-13 and dropped the same day. Superseded by ISA Decision 2026-12-13: the keyword tables live in Supabase behind the builder web app, schema in `Data/supabase/0001_schema.sql` and summarized in step 2 of [[_POC MOC|the POC plan]]. The passage data stays in `passages.csv` and `passages.json`; a local SQLite file returns in step 3 as an export from the builder, not as a source.
+A local `getwisdom.sqlite` with passage, keyword, and passage_keyword tables was built on 2026-12-13 and dropped the same day. Superseded by ISA Decision 2026-12-13: the keyword tables live in Supabase behind the builder web app, schema in [`supabase/migrations/`](https://github.com/ivygulch/getwisdom-builder/tree/main/supabase/migrations) in the getwisdom-builder repo and summarized in step 2 of [[_POC MOC|the POC plan]]. The passage data stays in `passages.csv` and `passages.json`; a local SQLite file returns in step 3 as an export from the builder, not as a source.
 
 ## Sort order
 
